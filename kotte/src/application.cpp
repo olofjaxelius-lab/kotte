@@ -152,7 +152,7 @@ namespace kotte
         }
 
         for (std::size_t i = 0; i < bomb_detonated_facts_.size(); ++i) {
-            const BombDetonated& fact = bomb_detonated_facts_[i];
+            const BombDetonated fact = bomb_detonated_facts_[i];
             BlastEffect effect;
             effect.remaining_seconds = blast_effect_seconds_;
             effect.tile_centres.reserve(static_cast<std::size_t>(fact.blast_range) * 4 + 1);
@@ -1014,7 +1014,7 @@ namespace kotte
                 && bomb->bomb_state.has_value()
                 && bomb->bomb_state->owner == owner;
             });
-    }active_bomb_count(request.owner) >= bomb_capacity_
+    }
 
     bool Application::tile_has_live_bomb(Vector2 tile_position) const {
         const float tile_extent = static_cast<float>(tile_size_);
