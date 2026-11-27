@@ -160,7 +160,7 @@ namespace kotte
         static constexpr Color range_powerup_color_{ 0xff, 0xff, 0x00, 0xff };
         static constexpr Color shield_powerup_color_{ 0x4c, 0xd9, 0xff, 0xff };
 
-        static constexpr std::size_t bomb_capacity_ = 3;
+        static constexpr int bomb_capacity_ = 3;
         static constexpr float enemy_damage_ = 1.0f;
         static constexpr float enemy_damage_cooldown_ = 1.0f;
         float enemy_damage_timer_ = 0.0f;
@@ -172,6 +172,7 @@ namespace kotte
         static constexpr float shield_duration_ = 10.0f;
         float shield_powerup_timer_ = 0.0f;
         bool shield_powerup_active_ = false;
+        int score_ = 0;
 
         Window window_; // Constructed first, destroyed last.
         Camera camera_;

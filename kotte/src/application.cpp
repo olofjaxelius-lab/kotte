@@ -113,6 +113,10 @@ namespace kotte
     }
 
     void Application::update_timed_gameplay(float delta_time) {
+        if (round_state_ != RoundState::Playing) {
+            return;
+        }
+
         // This list is independent of camera queries, so off-screen fuses advance.
         for (const EntityHandle bomb_handle : active_bomb_handles_) {
             Entity* bomb = entities_.try_get(bomb_handle);
@@ -142,6 +146,11 @@ namespace kotte
     }
 
     void Application::resolve_gameplay_facts() {
+        if (round_state_ != RoundState::Playing) {
+            bomb_detonated_facts_.clear();
+            return;
+        }
+
         for (std::size_t i = 0; i < bomb_detonated_facts_.size(); ++i) {
             const BombDetonated& fact = bomb_detonated_facts_[i];
             BlastEffect effect;
@@ -406,9 +415,13 @@ namespace kotte
             // Spatial membership is derived from the live entity, so remove it
             // while the handle can still resolve to the bounds used at insertion.
             spatial_grid_.remove(request.entity, entity_world_bounds(*doomed));
+            if (doomed->kind == EntityKind::enemy) {
+                ++score_;
+            }
             const bool destroyed = entities_.destroy(request.entity);
             assert(destroyed);
             (void)destroyed;
+            
         }
 
         // These update lists are non-owning views. A single cleanup pass keeps
@@ -431,7 +444,7 @@ namespace kotte
         if (player().health <= 0) {
             round_state_ = RoundState::Lost;
         }
-        else if (enemy_handles_.empty()) {
+        else if (score_ >= 10) {
             round_state_ = RoundState::Won;
         }
     }
@@ -458,6 +471,7 @@ namespace kotte
         destroy_entity_requests_.clear();
         blast_effects_.clear();
 
+        score_ = 0;
         shield_powerup_active_ = false;
         blast_range_powerup_active_ = false;
 
@@ -465,6 +479,7 @@ namespace kotte
         blast_range_powerup_timer_ = 0.0f;
 
         player_blast_range_ = bomb_blast_range_;
+        score_ = 0;
 
         frame_actions_ = {};
         collision_diagnostics_ = {};
@@ -502,11 +517,6 @@ namespace kotte
                 continue;
             }
 
-            /* switch (candidate->kind) {
-             case EntityKind::bomb:
-             case EntityKind::enemy:
-                 destroy_entity_requests_.push_back({handle});
-                 break; */
 
             switch (candidate->kind)
             {
@@ -742,12 +752,14 @@ namespace kotte
 
         DrawText(std::format("Bombs: {}/{}", active_bomb_handles_.size(), bomb_capacity_).c_str(), window_.width() - 150, 120, 24, RAYWHITE);
 
+        DrawText(std::format("Score: {}/10", score_).c_str(), window_.width() - 150, 150, 24, RAYWHITE);
+
         if (blast_range_powerup_active_) {
-            DrawText(std::format("Blast Range: {:.1f}s", blast_range_powerup_timer_).c_str(), window_.width() - 200, 150, 24, range_powerup_color_);
+            DrawText(std::format("Blast Range: {:.1f}s", blast_range_powerup_timer_).c_str(), window_.width() - 200, 180, 24, range_powerup_color_);
         }
 
         if (shield_powerup_active_) {
-            DrawText(std::format("Shield: {:.1f}s", shield_powerup_timer_).c_str(), window_.width() - 180, 180, 24, shield_powerup_color_);
+            DrawText(std::format("Shield: {:.1f}s", shield_powerup_timer_).c_str(), window_.width() - 180, 210, 24, shield_powerup_color_);
         }
 
         if (round_state_ == RoundState::Won) {
