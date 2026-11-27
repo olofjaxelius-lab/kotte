@@ -328,11 +328,11 @@ namespace kotte
             Entity proposed_enemy = enemy;
             proposed_enemy.world_position = proposed_position;
 
-            const Rectangle proposed_world_bounds = entity_world_bounds(proposed_enemy);
+            const Rectangle proposed_collision_bounds = entity_collision_bounds(proposed_enemy);
             const Rectangle player_bounds = entity_collision_bounds(player());
 
             if (!shield_powerup_active_
-                && CheckCollisionRecs(proposed_world_bounds, player_bounds)
+                && CheckCollisionRecs(proposed_collision_bounds, player_bounds)
                 && enemy_damage_timer_ <= 0.0f) {
                 player().health = std::max(0, player().health - static_cast<int>(enemy_damage_));
                 enemy_damage_timer_ = enemy_damage_cooldown_;
@@ -372,7 +372,7 @@ namespace kotte
         for (const PlaceBombRequest& request : place_bomb_requests_) {
             const Entity* owner = entities_.try_get(request.owner);
             if (owner == nullptr || owner->kind != EntityKind::player
-                || active_bomb_handles_.size() >= bomb_capacity_
+                || active_bomb_count(request.owner) >= bomb_capacity_
                 || tile_has_live_bomb(request.world_position)) {
                 continue;
             }
@@ -1007,14 +1007,14 @@ namespace kotte
         return static_cast<CardinalDirection>(new_value);
     }
 
-    bool Application::owner_has_active_bomb(EntityHandle owner) const noexcept {
-        return std::ranges::any_of(active_bomb_handles_, [this, owner](EntityHandle bomb_handle) {
+    std::size_t Application::active_bomb_count(EntityHandle owner) const noexcept {
+        return std::ranges::count_if(active_bomb_handles_, [this, owner](EntityHandle bomb_handle) {
             const Entity* bomb = entities_.try_get(bomb_handle);
             return bomb != nullptr
                 && bomb->bomb_state.has_value()
                 && bomb->bomb_state->owner == owner;
             });
-    }
+    }active_bomb_count(request.owner) >= bomb_capacity_
 
     bool Application::tile_has_live_bomb(Vector2 tile_position) const {
         const float tile_extent = static_cast<float>(tile_size_);
